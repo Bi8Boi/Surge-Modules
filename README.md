@@ -24,3 +24,15 @@ https://raw.githubusercontent.com/Bi8Boi/Surge-Modules/main/JDPure-keepcat.sgmod
 模块内三个开关（顶栏保留特价 / 顶栏保留新品 / 我的保留钱包）与原版相同，也可在京东「我的 → 设置 → 去广告设置」里改。
 
 > 注意：请勿与原版 JDPure 模块同时启用，避免重复处理。
+
+## JDPure 二改版 · Loon 版（保留京东首页分类）
+
+- 来源：[aoomee/Loon-Adblock](https://github.com/aoomee/Loon-Adblock) 的 `JDPure.lpx`（脚本内核同为 Hey-sayiwanna 的 JDPure）。
+- 二改内容与 Surge 版相同：首页楼层删除名单去掉 `dynamicIcon`、`kingkong`、`categoryTab`、`category`，保留首页分类图标排；Loon 版自带的直播讲解隐藏、直播拉流拦截等原样保留。
+- 文件：`JDPure.loon.keepcat.js`（二改脚本）、`JDPure-keepcat.lpx`（插件，脚本地址已指向本仓库）。
+
+一键导入 Loon：
+
+```
+https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FBi8Boi%2FSurge-Modules%2Fmain%2FJDPure-keepcat.lpx
+```
