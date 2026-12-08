@@ -1,0 +1,9 @@
+#!name=掌上飞车 Cookie 抓取
+#!desc=仅抓取掌上飞车 Cookie，拼接为 COOKIE_ZHANGFEI 格式；已剔除签到/购物/寻宝功能
+#!author=𝓦𝓲𝓴
+
+[Rewrite]
+http-request ^https?://(comm\.ams\.game\.qq\.com/ams/ame/amesvr|bang\.qq\.com/app/speed/mall/main2\?) script-path=https://raw.githubusercontent.com/Bi8Boi/Surge-Modules/main/zsfc-ck-capture.js, requires-body=false, timeout=60, tag=掌上飞车Cookie抓取
+
+[MitM]
+hostname = comm.ams.game.qq.com, bang.qq.com
