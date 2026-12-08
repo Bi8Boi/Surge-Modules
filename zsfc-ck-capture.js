@@ -51,10 +51,20 @@ function buildCookie(p) {
   return `roleId=${p.roleId};userId=${p.userId};accessToken=${p.accessToken};appid=${APPID};openid=${p.openid};areaId=${p.areaId};token=${p.token};enable_signin=true;enable_treasure=true;`;
 }
 
+// 解码失败返回空串，不抛错
+function safeDecode(s) {
+  try {
+    return decodeURIComponent(s);
+  } catch (e) {
+    return '';
+  }
+}
+
 (function main() {
+  try {
   const url = ($request.url || '').replace(/^"|"$/g, '');
   const cookie = $request.headers.cookie || $request.headers.Cookie || '';
-  const tokenParams = decodeURIComponent(matchParam(cookie, 'tokenParams'));
+  const tokenParams = safeDecode(matchParam(cookie, 'tokenParams'));
 
   if (url.includes('speed.qq.com/cp')) {
     // 签到页主请求（.py 推荐抓法）：URL、Cookie、tokenParams 里都可能带参数，按优先级取
@@ -106,5 +116,10 @@ function buildCookie(p) {
       `缺：${missing.join('、')}，再打开签到页或掌飞商城走一遍`
     );
   }
-  $done();
+  } catch (e) {
+    console.log(`掌上飞车抓取出错：${(e && e.message) || e}`);
+  } finally {
+    // 无论如何都要放行请求，否则页面会被拖住打不开
+    $done();
+  }
 })();
