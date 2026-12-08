@@ -3,7 +3,7 @@
 #!author=𝓦𝓲𝓴
 
 [Rewrite]
-http-request ^https?://(comm\.ams\.game\.qq\.com/ams/ame/amesvr|bang\.qq\.com/app/speed/mall/main2\?) script-path=https://raw.githubusercontent.com/Bi8Boi/Surge-Modules/main/zsfc-ck-capture.js, requires-body=false, timeout=60, tag=掌上飞车Cookie抓取
+http-request ^https?://(comm\.ams\.game\.qq\.com/ams/ame/amesvr|bang\.qq\.com/app/speed/mall/main2\?|speed\.qq\.com/cp) script-path=https://raw.githubusercontent.com/Bi8Boi/Surge-Modules/main/zsfc-ck-capture.js, requires-body=false, timeout=60, tag=掌上飞车Cookie抓取
 
 [MitM]
-hostname = comm.ams.game.qq.com, bang.qq.com
+hostname = comm.ams.game.qq.com, bang.qq.com, speed.qq.com

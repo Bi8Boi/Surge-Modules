@@ -3,10 +3,10 @@
  *
  * 来源：chavyleung/scripts zsfc.js，剔除签到/购物/寻宝等全部执行逻辑，仅保留抓取。
  * 用法：在 Loon 中启用本插件后，打开掌上飞车 App，
- *   1. 点咨询栏的签到（每日福利）
- *   2. 点游戏栏，进入掌飞商城
- * 两步都走一遍后，会收到一条通知，内容就是拼好的 COOKIE_ZHANGFEI，可直接复制去用。
- * 抓到的值存在 Loon 本地（zsfc_ck_*），拼好的串存在 zsfc_cookie_zhifei。
+ *   进入签到页（每日福利），等上方账号信息加载出来即可；
+ *   抓到的值存在 Loon 本地（zsfc_ck_*），拼好的串存在 zsfc_cookie_zhifei，
+ *   拼齐后会收到一条通知，内容就是拼好的 COOKIE_ZHANGFEI，可直接复制去用。
+ * 若签到页一次没抓全，再进一次掌飞商城补抓（商城为备用抓取点）。
  *
  * 拼接格式：
  * roleId=...;userId=...;accessToken=...;appid=1105330667;openid=...;areaId=...;token=...;enable_signin=true;enable_treasure=true;
@@ -16,11 +16,20 @@ const PART_KEYS = ['roleId', 'userId', 'accessToken', 'openid', 'areaId', 'token
 const COOKIE_KEY = 'zsfc_cookie_zhifei';
 const APPID = '1105330667';
 
+// 按分隔符边界匹配，避免 accessToken 被误读成 token；兼容 URL（&）与 Cookie（;）
 function matchParam(input, key) {
   if (!input) return '';
-  const sep = input.includes('&') ? '&' : ';';
-  const m = input.match(new RegExp(`${key}=([^${sep}]+)`));
+  const m = input.match(new RegExp(`(?:^|[?;&]\\s*)${key}=([^&;]+)`));
   return m ? m[1] : '';
+}
+
+// 按顺序从多个来源取第一个非空值
+function pick(sources, key) {
+  for (const s of sources) {
+    const v = matchParam(s, key);
+    if (v) return v;
+  }
+  return '';
 }
 
 function saveParts(parts) {
@@ -45,10 +54,20 @@ function buildCookie(p) {
 (function main() {
   const url = ($request.url || '').replace(/^"|"$/g, '');
   const cookie = $request.headers.cookie || $request.headers.Cookie || '';
+  const tokenParams = decodeURIComponent(matchParam(cookie, 'tokenParams'));
 
-  if (url.includes('amesvr')) {
-    // 签到页请求：cookie 里拿 accessToken、openId；tokenParams（URL 解码后）里拿 roleId、areaId
-    const tokenParams = decodeURIComponent(matchParam(cookie, 'tokenParams'));
+  if (url.includes('speed.qq.com/cp')) {
+    // 签到页主请求（.py 推荐抓法）：URL、Cookie、tokenParams 里都可能带参数，按优先级取
+    saveParts({
+      roleId: pick([url, tokenParams], 'roleId'),
+      userId: matchParam(url, 'userId'),
+      accessToken: pick([url, cookie], 'accessToken'),
+      openid: pick([url, cookie], 'openid') || pick([url, cookie], 'openId'),
+      areaId: pick([url, tokenParams], 'areaId'),
+      token: matchParam(url, 'token'),
+    });
+  } else if (url.includes('amesvr')) {
+    // 签到活动请求：cookie 里拿 accessToken、openId；tokenParams（URL 解码后）里拿 roleId、areaId
     saveParts({
       accessToken: matchParam(cookie, 'accessToken'),
       openid: matchParam(cookie, 'openId'),
@@ -56,7 +75,7 @@ function buildCookie(p) {
       areaId: matchParam(tokenParams, 'areaId'),
     });
   } else {
-    // 商城页请求：URL 里拿 token、userId、roleId、accessToken、areaId；cookie 里拿 openid
+    // 商城页请求（备用）：URL 里拿 token、userId、roleId、accessToken、areaId；cookie 里拿 openid
     saveParts({
       token: matchParam(url, 'token'),
       userId: matchParam(url, 'userId'),
@@ -84,7 +103,7 @@ function buildCookie(p) {
     $notification.post(
       '🏎️ 掌上飞车',
       '⏳ Cookie 还没抓全',
-      `缺：${missing.join('、')}，再打开${url.includes('amesvr') ? '掌飞商城' : '签到页（每日福利）'}走一遍`
+      `缺：${missing.join('、')}，再打开签到页或掌飞商城走一遍`
     );
   }
   $done();
