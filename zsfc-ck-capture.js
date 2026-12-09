@@ -7,10 +7,10 @@
  *   抓到的值存在 Loon 本地（zsfc_ck_*），拼好的串存在 zsfc_cookie_zhifei，
  *   拼齐后会收到一条通知，内容就是拼好的 COOKIE_ZHANGFEI，可直接复制去用。
  * 若签到页一次没抓全，再进一次掌飞商城补抓（商城为备用抓取点）。
- * 打开一次掌飞精灵页，还会补抓 uin、uniqueRoleId、appOpenid 并拼到 Cookie 末尾。
+ * 打开一次掌飞精灵页，还会补抓 uin、uniqueRoleId、appOpenid 并拼到 token 后面。
  *
  * 拼接格式：
- * roleId=...;userId=...;accessToken=...;appid=1105330667;openid=...;areaId=...;token=...;enable_signin=true;enable_treasure=true;uin=...;uniqueRoleId=...;appOpenid=...;
+ * roleId=...;userId=...;accessToken=...;appid=1105330667;openid=...;areaId=...;token=...;uin=...;uniqueRoleId=...;appOpenid=...;enable_signin=true;enable_treasure=true;
  */
 
 const PART_KEYS = ['roleId', 'userId', 'accessToken', 'openid', 'areaId', 'token'];
@@ -50,10 +50,11 @@ function readParts() {
 
 function buildCookie(p) {
   if (PART_KEYS.some((k) => !p[k])) return '';
-  let assembled = `roleId=${p.roleId};userId=${p.userId};accessToken=${p.accessToken};appid=${APPID};openid=${p.openid};areaId=${p.areaId};token=${p.token};enable_signin=true;enable_treasure=true;`;
+  let assembled = `roleId=${p.roleId};userId=${p.userId};accessToken=${p.accessToken};appid=${APPID};openid=${p.openid};areaId=${p.areaId};token=${p.token};`;
   if (ELF_KEYS.every((k) => p[k])) {
     assembled += `uin=${p.uin};uniqueRoleId=${p.uniqueRoleId};appOpenid=${p.appOpenid};`;
   }
+  assembled += 'enable_signin=true;enable_treasure=true;';
   return assembled;
 }
 
