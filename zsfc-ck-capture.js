@@ -7,12 +7,14 @@
  *   抓到的值存在 Loon 本地（zsfc_ck_*），拼好的串存在 zsfc_cookie_zhifei，
  *   拼齐后会收到一条通知，内容就是拼好的 COOKIE_ZHANGFEI，可直接复制去用。
  * 若签到页一次没抓全，再进一次掌飞商城补抓（商城为备用抓取点）。
+ * 打开一次掌飞精灵页，还会补抓 uin、uniqueRoleId、appOpenid 并拼到 Cookie 末尾。
  *
  * 拼接格式：
- * roleId=...;userId=...;accessToken=...;appid=1105330667;openid=...;areaId=...;token=...;enable_signin=true;enable_treasure=true;
+ * roleId=...;userId=...;accessToken=...;appid=1105330667;openid=...;areaId=...;token=...;enable_signin=true;enable_treasure=true;uin=...;uniqueRoleId=...;appOpenid=...;
  */
 
 const PART_KEYS = ['roleId', 'userId', 'accessToken', 'openid', 'areaId', 'token'];
+const ELF_KEYS = ['uin', 'uniqueRoleId', 'appOpenid'];
 const COOKIE_KEY = 'zsfc_cookie_zhifei';
 const APPID = '1105330667';
 
@@ -40,7 +42,7 @@ function saveParts(parts) {
 
 function readParts() {
   const out = {};
-  PART_KEYS.forEach((k) => {
+  PART_KEYS.concat(ELF_KEYS).forEach((k) => {
     out[k] = $persistentStore.read(`zsfc_ck_${k}`) || '';
   });
   return out;
@@ -48,7 +50,11 @@ function readParts() {
 
 function buildCookie(p) {
   if (PART_KEYS.some((k) => !p[k])) return '';
-  return `roleId=${p.roleId};userId=${p.userId};accessToken=${p.accessToken};appid=${APPID};openid=${p.openid};areaId=${p.areaId};token=${p.token};enable_signin=true;enable_treasure=true;`;
+  let assembled = `roleId=${p.roleId};userId=${p.userId};accessToken=${p.accessToken};appid=${APPID};openid=${p.openid};areaId=${p.areaId};token=${p.token};enable_signin=true;enable_treasure=true;`;
+  if (ELF_KEYS.every((k) => p[k])) {
+    assembled += `uin=${p.uin};uniqueRoleId=${p.uniqueRoleId};appOpenid=${p.appOpenid};`;
+  }
+  return assembled;
 }
 
 // 解码失败返回空串，不抛错
@@ -66,7 +72,15 @@ function safeDecode(s) {
   const cookie = $request.headers.cookie || $request.headers.Cookie || '';
   const tokenParams = safeDecode(matchParam(cookie, 'tokenParams'));
 
-  if (url.includes('speed.qq.com/cp')) {
+  if (url.includes('mwegame.qq.com/fe/speed/elf') || url.includes('bang.qq.com/app/speed/mall/gameentry')) {
+    // 掌飞精灵页/商城入口：URL 里带 uin、uniqueRoleId、appOpenid。
+    // 注意这里的 roleId 是 QQ 号，不能覆盖签到 Cookie 里的 roleId。
+    saveParts({
+      uin: pick([url, cookie], 'uin') || pick([url, cookie], 'toUin'),
+      uniqueRoleId: matchParam(url, 'uniqueRoleId'),
+      appOpenid: pick([url, cookie], 'appOpenid') || pick([url, cookie], 'appOpenId'),
+    });
+  } else if (url.includes('speed.qq.com/cp')) {
     // 签到页主请求（.py 推荐抓法）：URL、Cookie、tokenParams 里都可能带参数，按优先级取
     saveParts({
       roleId: pick([url, tokenParams], 'roleId'),
@@ -104,7 +118,7 @@ function safeDecode(s) {
       console.log('掌上飞车 Cookie 无变化');
     } else {
       $persistentStore.write(assembled, COOKIE_KEY);
-      console.log(`掌上飞车 Cookie 已拼接：${assembled}`);
+      console.log('✅ 掌上飞车：已完成');
       $notification.post('🏎️ 掌上飞车', '✅ Cookie 已抓取完成', assembled);
     }
   } else {

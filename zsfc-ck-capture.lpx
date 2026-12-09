@@ -1,9 +1,9 @@
 #!name=掌上飞车 Cookie 抓取
-#!desc=仅抓取掌上飞车 Cookie，拼接为 COOKIE_ZHANGFEI 格式；已剔除签到/购物/寻宝功能
+#!desc=仅抓取掌上飞车 Cookie，拼接为 COOKIE_ZHANGFEI 格式；打开掌飞精灵页可补抓 uin、uniqueRoleId、appOpenid；已剔除签到/购物/寻宝功能
 #!author=𝓦𝓲𝓴
 
 [Script]
-http-request ^https?://(comm\.ams\.game\.qq\.com/ams/ame/amesvr|bang\.qq\.com/app/speed/mall/main2\?|speed\.qq\.com/cp) script-path=https://raw.githubusercontent.com/Bi8Boi/Surge-Modules/main/zsfc-ck-capture.js, requires-body=false, timeout=60, tag=掌上飞车Cookie抓取
+http-request ^https?://(comm\.ams\.game\.qq\.com/ams/ame/amesvr|bang\.qq\.com/app/speed/mall/(main2\?|gameentry)|speed\.qq\.com/cp|mwegame\.qq\.com/fe/speed/elf) script-path=https://raw.githubusercontent.com/Bi8Boi/Surge-Modules/main/zsfc-ck-capture.js, requires-body=false, timeout=60, tag=掌上飞车Cookie抓取
 
 [MitM]
-hostname = comm.ams.game.qq.com, bang.qq.com, speed.qq.com
+hostname = comm.ams.game.qq.com, bang.qq.com, speed.qq.com, mwegame.qq.com
