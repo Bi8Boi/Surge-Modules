@@ -7,7 +7,7 @@
  *   抓到的值存在 Loon 本地（zsfc_ck_*），拼好的串存在 zsfc_cookie_zhifei，
  *   拼齐后会收到一条通知，内容就是拼好的 COOKIE_ZHANGFEI，可直接复制去用。
  * 若签到页一次没抓全，再进一次掌飞商城补抓（商城为备用抓取点）。
- * 打开一次掌飞精灵页，还会补抓 uin、uniqueRoleId、appOpenid 并拼到 token 后面。
+ * 打开一次掌飞精灵页也可补抓 uin、uniqueRoleId、appOpenid；签到页请求本身也带这三项。
  *
  * 拼接格式：
  * roleId=...;userId=...;accessToken=...;appid=1105330667;openid=...;areaId=...;token=...;uin=...;uniqueRoleId=...;appOpenid=...;enable_signin=true;enable_treasure=true;
@@ -82,7 +82,7 @@ function safeDecode(s) {
       appOpenid: pick([url, cookie], 'appOpenid') || pick([url, cookie], 'appOpenId'),
     });
   } else if (url.includes('speed.qq.com/cp')) {
-    // 签到页主请求（.py 推荐抓法）：URL、Cookie、tokenParams 里都可能带参数，按优先级取
+    // 签到页主请求：URL 里同时带基础参数和 uin、uniqueRoleId、appOpenid
     saveParts({
       roleId: pick([url, tokenParams], 'roleId'),
       userId: matchParam(url, 'userId'),
@@ -90,6 +90,9 @@ function safeDecode(s) {
       openid: pick([url, cookie], 'openid') || pick([url, cookie], 'openId'),
       areaId: pick([url, tokenParams], 'areaId'),
       token: matchParam(url, 'token'),
+      uin: pick([url, tokenParams, cookie], 'uin') || pick([url, tokenParams, cookie], 'toUin'),
+      uniqueRoleId: pick([url, tokenParams], 'uniqueRoleId'),
+      appOpenid: pick([url, tokenParams, cookie], 'appOpenid') || pick([url, tokenParams, cookie], 'appOpenId'),
     });
   } else if (url.includes('amesvr')) {
     // 签到活动请求：cookie 里拿 accessToken、openId；tokenParams（URL 解码后）里拿 roleId、areaId
@@ -98,6 +101,9 @@ function safeDecode(s) {
       openid: matchParam(cookie, 'openId'),
       roleId: matchParam(tokenParams, 'roleId'),
       areaId: matchParam(tokenParams, 'areaId'),
+      uin: pick([url, tokenParams, cookie], 'uin') || pick([url, tokenParams, cookie], 'toUin'),
+      uniqueRoleId: pick([url, tokenParams], 'uniqueRoleId'),
+      appOpenid: pick([url, tokenParams, cookie], 'appOpenid') || pick([url, tokenParams, cookie], 'appOpenId'),
     });
   } else {
     // 商城页请求（备用）：URL 里拿 token、userId、roleId、accessToken、areaId；cookie 里拿 openid
@@ -108,6 +114,9 @@ function safeDecode(s) {
       accessToken: matchParam(url, 'accessToken'),
       areaId: matchParam(url, 'areaId'),
       openid: matchParam(cookie, 'openid'),
+      uin: pick([url, cookie], 'uin') || pick([url, cookie], 'toUin'),
+      uniqueRoleId: matchParam(url, 'uniqueRoleId'),
+      appOpenid: pick([url, cookie], 'appOpenid') || pick([url, cookie], 'appOpenId'),
     });
   }
 
@@ -115,11 +124,9 @@ function safeDecode(s) {
   const assembled = buildCookie(parts);
 
   if (assembled) {
-    if ($persistentStore.read(COOKIE_KEY) === assembled) {
-      console.log('掌上飞车 Cookie 无变化');
-    } else {
+    console.log(`Cookie 已拼接：${assembled}`);
+    if ($persistentStore.read(COOKIE_KEY) !== assembled) {
       $persistentStore.write(assembled, COOKIE_KEY);
-      console.log('✅ 掌上飞车：已完成');
       $notification.post('🏎️ 掌上飞车', '✅ Cookie 已抓取完成', assembled);
     }
   } else {
