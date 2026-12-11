@@ -1,0 +1,23 @@
+#!name=同花顺去推荐广告（修复版）
+#!desc=去除同花顺推荐广告；修复自 androidcn/userscripts 原版 tonghuashun.plugin：脚本规则改回单行、删多余 png 行、MITM 补 adm.10jqka.com.cn
+#!category=Androidcn
+#!icon=https://github.com/Toperlock/Quantumult/raw/main/icon/Doraemon/Doraemon-1009.png
+
+# 修复说明（原版问题）：
+# 1. 原版 [Script] 里 response if ... then 与 script(...) 断成两行，Loon 按行解析报“异常脚本配置无法解析”，
+#    THSblockAD 响应脚本从未执行，推荐接口里的广告内容过滤不生效；已改回单行 Loon 写法。
+# 2. 原版 [Script] 里多了一行孤零零的 png（残留词），已删。
+# 3. 原版 [MITM] 缺 adm.10jqka.com.cn，[Rewrite] 里拦截 adm 域名广告请求的规则对 HTTPS 不生效；已补上。
+# [Rewrite] 两条规则原文未动（Loon 能正常解析）。
+
+[Script]
+http-response ^https://recommend\.10jqka\.com\.cn/app/discover/api/v1/recommend script-path=https://raw.githubusercontent.com/androidcn/userscripts/main/tonghuashun.js, requires-body=true, tag=THSblockAD, timeout=60
+
+[Rewrite]
+
+#同花顺
+request if ${url} ~= /^https?:\/\/adm\.10jqka\.com\.cn\/interface\/ad\/recommend/i then reject(404)
+request if ${url} ~= /^https:\/\/c\.10jqka\.com\.cn\/lgt\/common2c\/auth\/api\/ad_recommend\/v1\/comment_ad_recommend/i then reject_dict(200)
+
+[MITM]
+hostname = recommend.10jqka.com.cn,c.10jqka.com.cn,adm.10jqka.com.cn
