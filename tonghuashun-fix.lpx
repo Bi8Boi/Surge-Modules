@@ -11,6 +11,9 @@
 # [Rewrite] 两条规则原文未动（Loon 能正常解析）。
 # 2026-12-12 补充：HAR 实测评论区广告另有一路是 mams.10jqka.com.cn 的原生信息流广告页
 # （enter_sign=sjcommunitynativefeedad），评论列表接口本身干净无需过滤；故加拦截规则。
+# 2026-12-12 再改：三份 HAR 里 adm 请求始终返回 200 而不是 404，说明 Surge 风格的
+# request if ... then reject(...) 写法在 Loon 里即使能解析也未必执行；全部改回 Loon 原生写法
+# （pattern url reject-404 / reject-dict），去掉这一层不确定性。
 
 [Script]
 http-response ^https://recommend\.10jqka\.com\.cn/app/discover/api/v1/recommend script-path=https://raw.githubusercontent.com/androidcn/userscripts/main/tonghuashun.js, requires-body=true, tag=THSblockAD, timeout=60
@@ -18,9 +21,9 @@ http-response ^https://recommend\.10jqka\.com\.cn/app/discover/api/v1/recommend 
 [Rewrite]
 
 #同花顺
-request if ${url} ~= /^https?:\/\/adm\.10jqka\.com\.cn\/interface\/ad\/recommend/i then reject(404)
-request if ${url} ~= /^https:\/\/c\.10jqka\.com\.cn\/lgt\/common2c\/auth\/api\/ad_recommend\/v1\/comment_ad_recommend/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/mams\.10jqka\.com\.cn\/new\/server\/html\//i then reject(404)
+^https?://adm\.10jqka\.com\.cn/interface/ad/recommend url reject-404
+^https://c\.10jqka\.com\.cn/lgt/common2c/auth/api/ad_recommend/v1/comment_ad_recommend url reject-dict
+^https://mams\.10jqka\.com\.cn/new/server/html/ url reject-404
 
 [MITM]
 hostname = recommend.10jqka.com.cn,c.10jqka.com.cn,adm.10jqka.com.cn,mams.10jqka.com.cn
