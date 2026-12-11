@@ -1,5 +1,5 @@
 #!name=同花顺去推荐广告（修复版）
-#!desc=去除同花顺推荐广告；修复自 androidcn/userscripts 原版 tonghuashun.plugin：脚本规则改回单行、删多余 png 行、MITM 补 adm.10jqka.com.cn
+#!desc=去除同花顺推荐广告；修复自 androidcn/userscripts 原版 tonghuashun.plugin：脚本规则改回单行、删多余 png 行、MITM 补 adm.10jqka.com.cn；2026-12-12 补充：按 HAR 实测评论区广告来源再加 mams.10jqka.com.cn 原生信息流广告页拦截
 #!category=Androidcn
 #!icon=https://github.com/Toperlock/Quantumult/raw/main/icon/Doraemon/Doraemon-1009.png
 
@@ -9,6 +9,8 @@
 # 2. 原版 [Script] 里多了一行孤零零的 png（残留词），已删。
 # 3. 原版 [MITM] 缺 adm.10jqka.com.cn，[Rewrite] 里拦截 adm 域名广告请求的规则对 HTTPS 不生效；已补上。
 # [Rewrite] 两条规则原文未动（Loon 能正常解析）。
+# 2026-12-12 补充：HAR 实测评论区广告另有一路是 mams.10jqka.com.cn 的原生信息流广告页
+# （enter_sign=sjcommunitynativefeedad），评论列表接口本身干净无需过滤；故加拦截规则。
 
 [Script]
 http-response ^https://recommend\.10jqka\.com\.cn/app/discover/api/v1/recommend script-path=https://raw.githubusercontent.com/androidcn/userscripts/main/tonghuashun.js, requires-body=true, tag=THSblockAD, timeout=60
@@ -18,6 +20,7 @@ http-response ^https://recommend\.10jqka\.com\.cn/app/discover/api/v1/recommend 
 #同花顺
 request if ${url} ~= /^https?:\/\/adm\.10jqka\.com\.cn\/interface\/ad\/recommend/i then reject(404)
 request if ${url} ~= /^https:\/\/c\.10jqka\.com\.cn\/lgt\/common2c\/auth\/api\/ad_recommend\/v1\/comment_ad_recommend/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/mams\.10jqka\.com\.cn\/new\/server\/html\//i then reject(404)
 
 [MITM]
-hostname = recommend.10jqka.com.cn,c.10jqka.com.cn,adm.10jqka.com.cn
+hostname = recommend.10jqka.com.cn,c.10jqka.com.cn,adm.10jqka.com.cn,mams.10jqka.com.cn
