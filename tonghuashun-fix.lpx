@@ -1,7 +1,7 @@
 #!name=同花顺去推荐广告（修复版）
 #!desc=去除同花顺推荐广告，修复自 androidcn/userscripts
 #!category=Androidcn
-#!icon=https://github.com/Toperlock/Quantumult/raw/main/icon/Doraemon/Doraemon-1009.png
+#!icon=https://raw.githubusercontent.com/Bi8Boi/Surge-Modules/main/TongHuaShun.png
 
 [Script]
 http-response ^https://recommend\.10jqka\.com\.cn/app/discover/api/v[12]/recommend script-path=https://raw.githubusercontent.com/androidcn/userscripts/main/tonghuashun.js, requires-body=true, tag=THSblockAD, timeout=60
