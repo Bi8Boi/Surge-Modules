@@ -1,5 +1,5 @@
 #!name=同花顺去推荐广告（修复版）
-#!desc=v4 去除同花顺推荐广告；修复自 androidcn/userscripts 原版 tonghuashun.plugin：脚本规则改回单行、删多余 png 行、MITM 补 adm.10jqka.com.cn；补充 mams.10jqka.com.cn 原生信息流广告页拦截；拦截动作改 reject-200（Loon 不支持 404 拒绝，会静默丢弃规则）
+#!desc=v5 去除同花顺推荐广告；修复自 androidcn/userscripts 原版 tonghuashun.plugin：脚本规则改回单行、删多余 png 行、MITM 补 adm.10jqka.com.cn；补充 mams.10jqka.com.cn 原生信息流广告页拦截；拦截动作改 reject-200（Loon 不支持 404 拒绝，会静默丢弃规则）
 #!category=Androidcn
 #!icon=https://github.com/Toperlock/Quantumult/raw/main/icon/Doraemon/Doraemon-1009.png
 
@@ -17,9 +17,11 @@
 # 2026-12-12 再改（v4）：用户截图证实 Loon 只加载了 reject_dict 一条复写规则，
 # 两条 404 拒绝规则（无论 Surge 写法 reject(404) 还是原生 reject-404）都被静默丢弃；
 # Loon 不支持 404 拒绝动作，全部改 reject-200（空响应，广告照样拦）。
+# 2026-12-12 再改（v5）：HAR 实测发现页推荐接口已升 v2（/app/discover/api/v2/recommend），
+# 脚本规则原来只匹配 v1，扩到 v1/v2 都匹配。
 
 [Script]
-http-response ^https://recommend\.10jqka\.com\.cn/app/discover/api/v1/recommend script-path=https://raw.githubusercontent.com/androidcn/userscripts/main/tonghuashun.js, requires-body=true, tag=THSblockAD, timeout=60
+http-response ^https://recommend\.10jqka\.com\.cn/app/discover/api/v[12]/recommend script-path=https://raw.githubusercontent.com/androidcn/userscripts/main/tonghuashun.js, requires-body=true, tag=THSblockAD, timeout=60
 
 [Rewrite]
 
