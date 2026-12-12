@@ -1,5 +1,5 @@
 #!name=同花顺去推荐广告（修复版）
-#!desc=去除同花顺推荐广告；修复自 androidcn/userscripts 原版 tonghuashun.plugin：脚本规则改回单行、删多余 png 行、MITM 补 adm.10jqka.com.cn；2026-12-12 补充：按 HAR 实测评论区广告来源再加 mams.10jqka.com.cn 原生信息流广告页拦截
+#!desc=v4 去除同花顺推荐广告；修复自 androidcn/userscripts 原版 tonghuashun.plugin：脚本规则改回单行、删多余 png 行、MITM 补 adm.10jqka.com.cn；补充 mams.10jqka.com.cn 原生信息流广告页拦截；拦截动作改 reject-200（Loon 不支持 404 拒绝，会静默丢弃规则）
 #!category=Androidcn
 #!icon=https://github.com/Toperlock/Quantumult/raw/main/icon/Doraemon/Doraemon-1009.png
 
@@ -13,7 +13,10 @@
 # （enter_sign=sjcommunitynativefeedad），评论列表接口本身干净无需过滤；故加拦截规则。
 # 2026-12-12 再改：三份 HAR 里 adm 请求始终返回 200 而不是 404，说明 Surge 风格的
 # request if ... then reject(...) 写法在 Loon 里即使能解析也未必执行；全部改回 Loon 原生写法
-# （pattern url reject-404 / reject-dict），去掉这一层不确定性。
+# （pattern url reject-200 / reject-dict），去掉这一层不确定性。
+# 2026-12-12 再改（v4）：用户截图证实 Loon 只加载了 reject_dict 一条复写规则，
+# 两条 404 拒绝规则（无论 Surge 写法 reject(404) 还是原生 reject-404）都被静默丢弃；
+# Loon 不支持 404 拒绝动作，全部改 reject-200（空响应，广告照样拦）。
 
 [Script]
 http-response ^https://recommend\.10jqka\.com\.cn/app/discover/api/v1/recommend script-path=https://raw.githubusercontent.com/androidcn/userscripts/main/tonghuashun.js, requires-body=true, tag=THSblockAD, timeout=60
@@ -21,9 +24,9 @@ http-response ^https://recommend\.10jqka\.com\.cn/app/discover/api/v1/recommend 
 [Rewrite]
 
 #同花顺
-^https?://adm\.10jqka\.com\.cn/interface/ad/recommend url reject-404
+^https?://adm\.10jqka\.com\.cn/interface/ad/recommend url reject-200
 ^https://c\.10jqka\.com\.cn/lgt/common2c/auth/api/ad_recommend/v1/comment_ad_recommend url reject-dict
-^https://mams\.10jqka\.com\.cn/new/server/html/ url reject-404
+^https://mams\.10jqka\.com\.cn/new/server/html/ url reject-200
 
 [MITM]
 hostname = recommend.10jqka.com.cn,c.10jqka.com.cn,adm.10jqka.com.cn,mams.10jqka.com.cn
