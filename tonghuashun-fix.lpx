@@ -5,6 +5,7 @@
 
 [Script]
 http-response ^https://recommend\.10jqka\.com\.cn/app/discover/api/v[12]/recommend script-path=https://raw.githubusercontent.com/androidcn/userscripts/main/tonghuashun.js, requires-body=true, tag=THSblockAD, timeout=60
+http-response ^https://c\.10jqka\.com\.cn/lgt/hotmodules/auth/api/recommend/v1/aggregate script-path=https://raw.githubusercontent.com/Bi8Boi/Surge-Modules/main/tonghuashun-aggregate.js, requires-body=true, tag=THS社区广告清理, timeout=60
 
 [Rewrite]
 request if ${url} ~= /^https:\/\/adm\.10jqka\.com\.cn\/interface\/ad\/recommend/i then reject(404)
