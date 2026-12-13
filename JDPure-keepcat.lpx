@@ -6,7 +6,7 @@
 #!loon_version = 3.2.1(734)
 #!date = 2026-12-13
 #!tag = 去广告
-#!icon = https://raw.githubusercontent.com/Bi8Boi/Hand-Painted-icon/master/Universal/JingDong.png
+#!icon = https://raw.githubusercontent.com/Bi8Boi/Hand-Painted-Icon/master/Universal/JingDong.png
 
 [Argument]
 top_keep_tejia = switch,true,tag=首页顶栏保留「特价」,desc=关闭后移除首页顶栏「特价」标签页（京东「我的 → 设置 → 去广告设置」里保存的设置优先）
