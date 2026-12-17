@@ -1,5 +1,15 @@
-// JDPure 二改版（保留京东首页分类图标排）：基于 Hey-sayiwanna JDPure.v20.js，唯一改动是 welcomeHome 楼层删除名单去掉 dynamicIcon/kingkong/categoryTab/category，其余与原版一致。
-// JDPure.v20.js — 京东 16.2+ / 京东外卖 界面精简与去广告脚本 (Hey-sayiwanna)
+// JDPure 二改版（保留京东首页分类图标排）：基于 Hey-sayiwanna JDPure.v23.js，唯一改动是 welcomeHome 楼层删除名单去掉 dynamicIcon/kingkong/categoryTab/category，其余与原版一致。
+// JDPure.v23.js — 京东 16.2+ / 京东外卖 界面精简与去广告脚本 (Hey-sayiwanna)
+// v23：「我的」页资产栏（优惠券 / 京豆 / 红包 / E 卡）下面的「礼遇有你 · 超级18 · 12期免息」大促横幅去掉（资产楼层 tnData.bigSaleFloor，
+//      没有大促时服务器本来就不带这一项）；首页 welcomeHome 的 futureFloorList 清空：它让 App 在后台把以后要用的首页视频整段预下载
+//      （实测一打开首页就后台下了 21.7 MB、持续 24 秒，正好和刷商品流抢网速），清空后到时候用到再现拉
+// v22：「秒送 · 保留自提横条」改成「秒送 · 保留顶部两排按钮」：打开后京东 App 秒送页顶部「自营秒送 · 外卖 · 超市秒送…自提 · 领券中心…」两排按钮
+//      （hours_home 的 floorStyle 37）连同运营标签横条一起保留（实测这个账号的秒送页根本没有单独的「自提更省」横条，自提在按钮里）；
+//      两个秒送开关只管京东 App，京东外卖 App 不管开没开都和 v20 一样；
+//      「我的」页订单栏下面的「外卖口味如何？发表评价分享购物体验 · 去评价」条（订单楼层 tnData.commentRemindInfo）去掉
+// v21：「去广告设置」页新增两个开关（只在设置页里，不进模块参数，默认关 = 和 v20 一样）：
+//      秒送 · 保留自提横条：秒送页「自提更省 · 领券中心 · 签到领豆」那一排（hours_home / hours_feeds 的 Operation_Tags、floorStyle 92）原样保留；
+//      秒送 · 保留超级补贴：秒送页「超级补贴」楼层（hours_feeds 的 HourlyGo_HotProductFloor）原样保留；其余净化一概不变
 // v20：订单列表每单下面的「恭喜您获得 x 元京东购物券 · 去领券」「PLUS 京东家政保洁服务免费兑换 · 解锁权益」横条去掉（queryListAsyncInfo 的 guide）；
 //      撤掉 v19 的「去掉首页东东」开关：实测删掉底栏配置里的东东没用，它由京东自己的「我的 → 设置 → 通用 → APP底部AI入口」开关控制，设置页里写了说明
 // v19：订单页顶部「送您 500 元个人补贴金」横幅本地回空（obtainBffGrowingInfo）；首页商品流接口改名 uniformRecommend9c，跟上，「惊喜优惠券」等卡片照旧去掉；
@@ -30,7 +40,7 @@ function jdpure() {
   const ua = (() => { const h = ($request && $request.headers) || {}; for (const k of Object.keys(h)) if (k.toLowerCase() === "user-agent") return String(h[k]); return ""; })();
 
   // 1. 开关：Surge 参数 → 京东「设置 → 去广告设置」里保存的值（优先）
-  const args = { top_keep_tejia: 1, top_keep_new: 0, keep_wallet: 0 };
+  const args = { top_keep_tejia: 1, top_keep_new: 0, keep_wallet: 0, ms_keep_ziti: 0, ms_keep_butie: 0 };
   const ARG_MAP = { "顶栏保留特价": "top_keep_tejia", "顶栏保留新品": "top_keep_new", top_keep_tejia: "top_keep_tejia", top_keep_new: "top_keep_new", "我的保留钱包": "keep_wallet", keep_wallet: "keep_wallet" };
   const IS_LOON = typeof $loon !== "undefined";
   const IS_QX = !IS_LOON && (typeof $task !== "undefined" || (typeof $prefs !== "undefined" && typeof $persistentStore === "undefined"));
@@ -488,6 +498,8 @@ function jdpure() {
     // 右上角轮播活动、活动日历引导、皮肤 / 浮层
     if (del(obj, ["promotionTabs", "calender", "floatLayer", "topBgImgBig", "pullDownFloor", "skinConfig", "searchIcon"])) ch = true;
     if (Array.isArray(obj.webViewFloorList) && obj.webViewFloorList.length) { obj.webViewFloorList = []; ch = true; }
+    // v23：后台整段预下载以后要用的首页视频（type: fullload），清空
+    if (Array.isArray(obj.futureFloorList) && obj.futureFloorList.length) { obj.futureFloorList = []; ch = true; }
     // 楼层：活动卡片（hybrid）、图标（dynamicIcon，v11 整排去掉）、各种浮层，只留搜索框和商品流
     const DROP = new Set(["hybrid", "bottomXview", "float", "photoCeiling", "ruleFloat", "searchIcon", "topRotate", "tabBarAtmosphere", "xview", "popWindow", "appcenter", "subTab", "navTab", "topTab", "headTab", "multiTab"]); // 二改：去掉 dynamicIcon/kingkong/categoryTab/category，保留首页分类图标排
     if (filt(obj, "floorList", (fl) => fl && !DROP.has(String(fl.type || "")) && !isAd(fl))) ch = true;
@@ -520,7 +532,7 @@ function jdpure() {
     const WALLET_TPL_RE = /(?:threeInOneFloor|simpleCardFloor|walletFloor)/i;
     const hideWallet = !args.keep_wallet;
     const POP = ["commonPopup", "commonPopup_dynamic", "floatLayer", "equityTips", "equityWindows", "equityFloatLayer", "page_tips", "page_windows", "vpage_windows", "freqCardInfoList", "lottieFatigue", "lottieFatigueInfo", "sidebarXview", "dialogXview", "tipsXview", "newPlusBlackCard", "plusBlackCard", "studentCard", "titleBarIconBubble", "titleBarIconBubbleHeadGp", "serviceStripInfo"];
-    const TN = ["cardList", "cardListStatic", "giftInfo", "lottieList", "lottieFatigue", "redDotList", "bannerList", "tipsInfo", "newsInfo", "concisePlusInfo"];
+    const TN = ["bigSaleFloor", "newBigSaleFloor", "conciseBigSaleFloor", "cardList", "cardListStatic", "giftInfo", "lottieList", "lottieFatigue", "redDotList", "bannerList", "tipsInfo", "newsInfo", "concisePlusInfo"];
     if (hideWallet) TN.push("walletList");
     let ch = false;
     const isWalletFloor = (f) => {
@@ -545,6 +557,8 @@ function jdpure() {
           if (d.commentRemindInfo && Array.isArray(d.commentRemindInfo.infos) && d.commentRemindInfo.infos.length) { d.commentRemindInfo.infos = []; ch = true; }
           const td = d.tnData;
           if (td && typeof td === "object") {
+            // v22：订单栏下面的「去评价」条，16.2 挂在订单楼层的 tnData 里（服务器没东西可提醒时回的就是 infos: []）
+            if (td.commentRemindInfo && Array.isArray(td.commentRemindInfo.infos) && td.commentRemindInfo.infos.length) { td.commentRemindInfo.infos = []; ch = true; }
             if (del(td, TN)) ch = true;
             if (hideWallet && filt(td, "nodes", (n) => !(n && Array.isArray(n.walletList)))) ch = true;
             // v11：资产栏里的「秒送」券入口
@@ -655,8 +669,9 @@ function jdpure() {
     let ch = false;
     const sf = r.config && r.config.searchFloor;
     if (sf && Array.isArray(sf.data)) for (const s of sf.data) if (s && "searchWords" in s) { delete s.searchWords; ch = true; }
-    // 顶部图标（floorStyle 37）和运营标签横条整排去掉
-    if (filt(r, "data", (x) => x && String(x.floorStyle) !== "37" && !(x.tnConfigVO && x.tnConfigVO.businessCode === "nearby_HourlyGo_Operation_Tags") && !isAd(x))) ch = true;
+    // 顶部图标（floorStyle 37）和运营标签横条整排去掉；v22：京东 App 里设置页打开「秒送 · 保留顶部两排按钮」时这两样都留着（京东外卖 App 不受开关影响）
+    const keepTop = !!args.ms_keep_ziti && !/JDWaimai/i.test(ua);
+    if (filt(r, "data", (x) => x && (keepTop || (String(x.floorStyle) !== "37" && !(x.tnConfigVO && x.tnConfigVO.businessCode === "nearby_HourlyGo_Operation_Tags"))) && !isAd(x))) ch = true;
     // v11：独立秒送页顶部「常点 · 首页 · 购物」去掉「常点」
     const tt = r.config && r.config.topTabFloor;
     if (tt && Array.isArray(tt.data) && tt.data.length > 1) {
@@ -674,9 +689,13 @@ function jdpure() {
     if (!r) return false;
     let ch = false;
     // 「钓个外卖 · 再享6折 · 领券中心 · 签到领券」横条（92 / Operation_Tags）、「超级补贴」（38 / HotProductFloor）
+    // v21：设置页的两个开关打开时，对应那层不算要去的（下面只对京东 App 删，京东外卖 App 这两层一直保留）
+    const keepZiti = !!args.ms_keep_ziti, keepButie = !!args.ms_keep_butie;
     const isAdFloor = (x) => {
       const bc = String((x && x.tnConfigVO && x.tnConfigVO.businessCode) || "");
-      return !!x && (String(x.floorStyle) === "92" || bc === "nearby_HourlyGo_Operation_Tags" || bc === "HourlyGo_HotProductFloor");
+      if (!x) return false;
+      if (bc === "HourlyGo_HotProductFloor") return !keepButie;
+      return (String(x.floorStyle) === "92" || bc === "nearby_HourlyGo_Operation_Tags") && !keepZiti;
     };
     // v16：京东外卖 App 里这两层原样保留（删空会让筛选栏盖住第一家店，留空壳又多一条白条）；京东 App 的秒送页照旧去掉
     const hcf = r.homeChannelFloorVOS;
@@ -757,7 +776,9 @@ function jdpure() {
     const ITEMS = [
       { k: "top_keep_tejia", n: "首页顶栏保留「特价」", d: "关掉就没有特价页" },
       { k: "top_keep_new", n: "首页顶栏保留「新品」" },
-      { k: "keep_wallet", n: "「我的」页保留钱包", d: "白条、金条、银行卡、钱包那一栏，京东和京东外卖都算" }
+      { k: "keep_wallet", n: "「我的」页保留钱包", d: "白条、金条、银行卡、钱包那一栏，京东和京东外卖都算" },
+      { k: "ms_keep_ziti", n: "秒送 · 保留顶部两排按钮", d: "自营秒送、外卖、超市秒送、咖啡奶茶、买药秒送，京东旅行、自提、领券中心…那两排；只管京东 App" },
+      { k: "ms_keep_butie", n: "秒送 · 保留超级补贴", d: "秒送页的「超级补贴」商品楼层；只管京东 App（京东外卖 App 本来就留着）" }
     ];
     const reply = (status, type, b) => echo(status, { "Content-Type": type, "Cache-Control": "no-store, no-cache, must-revalidate" }, b);
     const readReqJson = () => {

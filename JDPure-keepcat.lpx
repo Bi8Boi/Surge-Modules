@@ -1,12 +1,12 @@
 #!name = 京东去广告（保留首页分类）
-#!desc = JDPure 二改版（保留首页分类图标排；含 aoomee 版去直播：隐藏直播讲解浮窗、拦截直播拉流）。v20：支持京东 16.2.0、京东外卖 16.1.83。主要功能：去除开屏广告及各类弹窗广告，精简首页、商品页、订单页、外卖页和我的页面。自定义：京东「我的 → 设置 → 去广告设置」，或插件参数。
+#!desc = JDPure 二改版（保留首页分类图标排；含 aoomee 版去直播：隐藏直播讲解浮窗、拦截直播拉流）。v22：支持京东 16.2.0、京东外卖 16.1.83。主要功能：去除开屏广告及各类弹窗广告，精简首页、商品页、订单页、外卖页和我的页面。自定义：京东「我的 → 设置 → 去广告设置」（秒送页按钮和超级补贴的开关只在这里），或插件参数。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/Hey-sayiwanna/Surge-Modules
 #!system = iOS,iPadOS
 #!loon_version = 3.2.1(734)
-#!date = 2026-12-13
-#!tag = 去广告
+#!date = 2026-12-17
 #!icon = https://raw.githubusercontent.com/Bi8Boi/Hand-Painted-Icon/master/Universal/JingDong.png
+#!tag = 去广告
 
 [Argument]
 top_keep_tejia = switch,true,tag=首页顶栏保留「特价」,desc=关闭后移除首页顶栏「特价」标签页（京东「我的 → 设置 → 去广告设置」里保存的设置优先）
@@ -49,11 +49,11 @@ DOMAIN-SUFFIX,dsp-x.jd.com,REJECT-NO-DROP
 DOMAIN-SUFFIX,jd.c-ptsp.com.cn,REJECT-NO-DROP
 DOMAIN-SUFFIX,janapi.jd.com,REJECT-NO-DROP
 
+# 核心业务、外链跳转与图片 CDN 直连
 # 商品页直播拉流域名拦截（aoomee 版去直播，必须置于下方 jd.com DIRECT 之前）
 DOMAIN,zt-pull-ai.jdcloud.com,REJECT
 DOMAIN,jdpull-las.jd.com,REJECT
 
-# 核心业务、外链跳转与图片 CDN 直连
 DOMAIN-SUFFIX,jd.com,DIRECT
 DOMAIN-SUFFIX,jddj.com,DIRECT
 DOMAIN-SUFFIX,360buyimg.com,DIRECT
