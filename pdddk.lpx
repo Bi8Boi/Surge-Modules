@@ -2,6 +2,7 @@
 #!desc=自动获取 CK，每日 8:18 自动打卡（原 QX 脚本 Loon 适配版）
 #!author=TG@ZenMoFiShi
 #!homepage=https://github.com/ZenmoFeiShi/Qx
+#!icon=https://raw.githubusercontent.com/Bi8Boi/Hand-Painted-Icon/master/Universal/PinDuoDuo.png
 
 [Argument]
 capture = switch,true,tag=抓取CK,desc=抓到CK后关闭此开关，抓取规则随之停用；CK失效时再打开重抓
