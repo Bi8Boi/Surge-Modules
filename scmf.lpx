@@ -1,0 +1,9 @@
+#!name=市场魔方助手去弹窗
+#!desc=弹窗/公众号引导常闭（dismiss 接口改写）
+#!author=Bi8Boi
+
+[Script]
+scmf-dismiss = type=http-response, pattern=^https:\/\/a\.aa123\.cn\/api\/v1\/user\/dismiss, requires-body=true, script-path=https://raw.githubusercontent.com/Bi8Boi/Surge-Modules/main/scmf-dismiss.js
+
+[MITM]
+hostname = a.aa123.cn
