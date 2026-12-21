@@ -3,7 +3,7 @@
 #!author=Bi8Boi
 
 [Script]
-scmf-dismiss = type=http-response, pattern=^https:\/\/a\.aa123\.cn\/api\/v1\/user\/dismiss, requires-body=true, script-path=https://raw.githubusercontent.com/Bi8Boi/Surge-Modules/main/scmf-dismiss.js
+http-response ^https:\/\/a\.aa123\.cn\/api\/v1\/user\/dismiss script-path=https://raw.githubusercontent.com/Bi8Boi/Surge-Modules/main/scmf-dismiss.js, tag=市场魔方去弹窗, requires-body=true, timeout=10, enable=true
 
 [MITM]
 hostname = a.aa123.cn
