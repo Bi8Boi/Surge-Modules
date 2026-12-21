@@ -1,5 +1,6 @@
 // 同花顺社区广告清理：/lgt/hotmodules/auth/api/recommend/v1/aggregate
-// 响应体是 base64 编码的 JSON，广告在 data.ads.items，清空后重新编码返回。
+// 广告在 data.ads.items，清空后返回，其他字段（wencai 等热模块）原样保留。
+// 响应体可能是明文 JSON，也可能是 base64 编码的 JSON，两种都处理、按原格式返回。
 // 纯 JS 实现 base64 + UTF-8 编解码，不依赖 atob/btoa/TextEncoder。
 var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 var B64MAP = {};
@@ -59,12 +60,27 @@ function utf8Encode(s) {
   return bytes;
 }
 
-var body = $response.body;
-try {
-  var obj = JSON.parse(utf8Decode(b64ToBytes(body)));
+function clearAds(obj) {
   if (obj && obj.data && obj.data.ads && Array.isArray(obj.data.ads.items)) {
     obj.data.ads.items = [];
-    body = bytesToB64(utf8Encode(JSON.stringify(obj)));
+    return true;
+  }
+  return false;
+}
+
+var body = $response.body;
+try {
+  var obj = null;
+  var isB64 = false;
+  try {
+    obj = JSON.parse(body);
+  } catch (e1) {
+    obj = JSON.parse(utf8Decode(b64ToBytes(body)));
+    isB64 = true;
+  }
+  if (clearAds(obj)) {
+    var text = JSON.stringify(obj);
+    body = isB64 ? bytesToB64(utf8Encode(text)) : text;
   }
 } catch (e) {
   // 解析失败就原样放行，不阻塞社区加载
