@@ -1,5 +1,6 @@
 // JDPure 二改版（保留京东首页分类图标排）：基于 Hey-sayiwanna JDPure.v23.js，唯一改动是 welcomeHome 楼层删除名单去掉 dynamicIcon/kingkong/categoryTab/category，其余与原版一致。
 // JDPure.v23.js — 京东 16.2+ / 京东外卖 界面精简与去广告脚本 (Hey-sayiwanna)
+// v24：「我的」页资产栏上面的「新到 x 元券」白卡去掉（资产楼层 tnData.equityWhiteCard，2026-12-22 抓包实证）
 // v23：「我的」页资产栏（优惠券 / 京豆 / 红包 / E 卡）下面的「礼遇有你 · 超级18 · 12期免息」大促横幅去掉（资产楼层 tnData.bigSaleFloor，
 //      没有大促时服务器本来就不带这一项）；首页 welcomeHome 的 futureFloorList 清空：它让 App 在后台把以后要用的首页视频整段预下载
 //      （实测一打开首页就后台下了 21.7 MB、持续 24 秒，正好和刷商品流抢网速），清空后到时候用到再现拉
@@ -532,7 +533,7 @@ function jdpure() {
     const WALLET_TPL_RE = /(?:threeInOneFloor|simpleCardFloor|walletFloor)/i;
     const hideWallet = !args.keep_wallet;
     const POP = ["commonPopup", "commonPopup_dynamic", "floatLayer", "equityTips", "equityWindows", "equityFloatLayer", "page_tips", "page_windows", "vpage_windows", "freqCardInfoList", "lottieFatigue", "lottieFatigueInfo", "sidebarXview", "dialogXview", "tipsXview", "newPlusBlackCard", "plusBlackCard", "studentCard", "titleBarIconBubble", "titleBarIconBubbleHeadGp", "serviceStripInfo"];
-    const TN = ["bigSaleFloor", "newBigSaleFloor", "conciseBigSaleFloor", "cardList", "cardListStatic", "giftInfo", "lottieList", "lottieFatigue", "redDotList", "bannerList", "tipsInfo", "newsInfo", "concisePlusInfo"];
+    const TN = ["bigSaleFloor", "newBigSaleFloor", "conciseBigSaleFloor", "cardList", "cardListStatic", "giftInfo", "lottieList", "lottieFatigue", "redDotList", "bannerList", "tipsInfo", "newsInfo", "concisePlusInfo", "equityWhiteCard"];
     if (hideWallet) TN.push("walletList");
     let ch = false;
     const isWalletFloor = (f) => {
