@@ -1,5 +1,6 @@
 // JDPure 二改版（保留京东首页分类图标排）：基于 Hey-sayiwanna JDPure.v23.js，唯一改动是 welcomeHome 楼层删除名单去掉 dynamicIcon/kingkong/categoryTab/category，其余与原版一致。
 // JDPure.v23.js — 京东 16.2+ / 京东外卖 界面精简与去广告脚本 (Hey-sayiwanna)
+// v25：equityWhiteCard 改置 null 并把 cardList/cardListStatic 置空数组、concisePlusInfo 置 null，避免模板留空白高度
 // v24：「我的」页资产栏上面的「新到 x 元券」白卡去掉（资产楼层 tnData.equityWhiteCard，2026-12-22 抓包实证）
 // v23：「我的」页资产栏（优惠券 / 京豆 / 红包 / E 卡）下面的「礼遇有你 · 超级18 · 12期免息」大促横幅去掉（资产楼层 tnData.bigSaleFloor，
 //      没有大促时服务器本来就不带这一项）；首页 welcomeHome 的 futureFloorList 清空：它让 App 在后台把以后要用的首页视频整段预下载
@@ -561,6 +562,7 @@ function jdpure() {
             // v22：订单栏下面的「去评价」条，16.2 挂在订单楼层的 tnData 里（服务器没东西可提醒时回的就是 infos: []）
             if (td.commentRemindInfo && Array.isArray(td.commentRemindInfo.infos) && td.commentRemindInfo.infos.length) { td.commentRemindInfo.infos = []; ch = true; }
             if (del(td, TN)) ch = true;
+            if (Array.isArray(td.equityList)) { td.equityWhiteCard = null; td.cardList = []; td.cardListStatic = []; td.concisePlusInfo = null; ch = true; }
             if (hideWallet && filt(td, "nodes", (n) => !(n && Array.isArray(n.walletList)))) ch = true;
             // v11：资产栏里的「秒送」券入口
             if (filt(td, "equityList", (q) => !(q && q.functionId === "couponMiaoSong"))) ch = true;
