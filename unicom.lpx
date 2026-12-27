@@ -1,6 +1,7 @@
 #!name=中国联通 · 净化与签到
 #!desc=中国联通 App 去广告净化 + 每日多账号自动签到（Tag36 Surge 版转换 Loon，开关在 App 内「我的 → 我的订单旁 → 净化设置」修改）
 #!author=Tag36
+#!icon=https://raw.githubusercontent.com/Bi8Boi/Hand-Painted-Icon/master/Universal/ChinaUnicom.png
 
 [Rule]
 DOMAIN,smartad.10010.com,REJECT
