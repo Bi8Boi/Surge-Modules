@@ -94,8 +94,14 @@ if (typeof $request !== "undefined" && $request && $request.url) {
         notify("签到成功 🎉", "获得 " + content.point + " 积分" +
           (award ? "、" + award : "") +
           "，今年累计 " + content.yearSignInCount + " 次");
+      } else if (body.code === 5004 || body.businessCode === "5004") {
+        notify("今日已签到 🎉", "deviceToken 有效 (已存 " + ageH + " 小时)");
+      } else if (body.code === 9000 || body.businessCode === "9000") {
+        notify("❌ 风控要极验验证", "去华住会 App 手动签一次过验证");
+      } else if (body.code === 9002 || body.businessCode === "9002") {
+        notify("❌ 设备指纹被拦", "去华住会 App 手动签一次重新抓 deviceToken");
       } else if (content.point == null && content.yearSignInCount == null) {
-        notify("❌ deviceToken 已失效", "去华住会 App 手动签一次重新抓取 (token 已存 " + ageH + " 小时)");
+        notify("❌ 签到失败 code=" + body.code, String(body.message || "未知") + " (token 已存 " + ageH + " 小时)");
       } else {
         notify("今日已签到 🎉", "今年累计 " + content.yearSignInCount + " 次");
       }
