@@ -1,0 +1,12 @@
+#!name=华住会签到
+#!desc=华住会每日签到: 手动签一次抓 Cookie + deviceToken, 定时 10:10/20:10 自动签; token 失效会明确通知重抓
+#!author=𝓦𝓲𝓴
+#!icon=https://raw.githubusercontent.com/evilbutcher/QuantumultX/main/picture/hzh.png
+
+[Script]
+http-request ^https://appgw\.huazhu\.com/game/sign_header(\?|$) script-path=https://raw.githubusercontent.com/Bi8Boi/Surge-Modules/main/huazhu-sign.js, requires-body=false, timeout=10, tag=华住会抓Cookie
+http-request ^https://appgw\.huazhu\.com/game/sign_in(\?|$) script-path=https://raw.githubusercontent.com/Bi8Boi/Surge-Modules/main/huazhu-sign.js, requires-body=false, timeout=10, tag=华住会抓deviceToken
+cron "10 10,20 * * *" script-path=https://raw.githubusercontent.com/Bi8Boi/Surge-Modules/main/huazhu-sign.js, timeout=120, tag=华住会签到
+
+[MITM]
+hostname = appgw.huazhu.com
