@@ -1,6 +1,7 @@
-#!name=酷安去广告修复版
-#!desc=kelee 酷安去广告的修复版：indexV8 首页 jq 规则优化版（去正则test与数组index，原版卡约61秒），其余规则与原插件一致。启用本插件时请关闭原「酷安去广告」避免重复处理。
+#!name=酷安去广告
+#!desc=酷安首页、详情、评论等广告过滤
 #!author=kelee (fix by Bi8Boi)
+#!icon=https://raw.githubusercontent.com/Bi8Boi/Hand-Painted-Icon/master/Universal/CoolApk.png
 
 [Rewrite]
 request if ${url} ~= /^https:\/\/api\.coolapk\.com\/v6\/search\?.*type=hotSearch/i then reject_dict(200)
