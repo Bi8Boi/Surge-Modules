@@ -1,0 +1,16 @@
+#!name=茉莉奶白签到
+#!desc=茉莉奶白小程序每日自动签到，天数阶梯奖励核对，活动ID按月自动获取，打开小程序一次自动捕获并刷新登录态。QX 脚本 Loon 适配版（原作者 TG@ZenMoFiShi）
+#!author=TG@ZenMoFiShi
+#!icon=https://raw.githubusercontent.com/Bi8Boi/Hand-Painted-Icon/master/Universal/MoLiNaiBai.png
+
+[Argument]
+capture = switch,true,tag=抓取CK,desc=抓到CK后可关闭此开关；CK失效时再打开重抓
+cronexp = input,"25 8,12,20 * * *",tag=CRONEXP,desc=签到默认每天8:25/12:25/20:25执行，可自行配置（分 时 日 月 周）
+
+[Script]
+http-response ^https?:\/\/webapi\.qmai\.cn\/web\/account-center\/oauth\/(?:mini-app-login|bind-mobile) script-path=https://raw.githubusercontent.com/Bi8Boi/Surge-Modules/main/mlnb-sign-loon.js, tag=茉莉奶白获取CK, requires-body=true, timeout=10, enable={capture}
+http-request ^https?:\/\/webapi\.qmai\.cn\/web\/.* script-path=https://raw.githubusercontent.com/Bi8Boi/Surge-Modules/main/mlnb-sign-loon.js, tag=茉莉奶白刷新CK, requires-body=true, timeout=10, enable={capture}
+cron {cronexp} script-path=https://raw.githubusercontent.com/Bi8Boi/Surge-Modules/main/mlnb-sign-loon.js, tag=茉莉奶白签到, timeout=120, enable=true
+
+[MITM]
+hostname = webapi.qmai.cn
