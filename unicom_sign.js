@@ -341,6 +341,7 @@ function handleCapture(cfg) {
   if (cookie) acc.cookie = mergeCookies(acc.cookie, cookie);
   if (isOnline) {
     acc.onlineBody = body;
+    try { acc.onlineHost = new URL(url).hostname; } catch (e) {}
     if (ua) acc.appUA = ua;
     if (!prevHasOnline) upgradedOnline = true;
   } else if (ua) {
@@ -385,7 +386,7 @@ async function refreshSession(acc) {
   if (!acc.onlineBody) return { ok: false, skipped: true };
   const body = refreshOnlineBodyReqtime(acc.onlineBody);
   const res = await httpRequest("POST", {
-    url: "https://loginxx.10010.com/mobileService/onLine.htm",
+    url: "https://" + (acc.onlineHost || "loginxx.10010.com") + "/mobileService/onLine.htm",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
       "User-Agent": acc.appUA || DEFAULT_APP_UA,
@@ -542,7 +543,7 @@ async function runAccount(acc, index) {
 }
 
 const CAPTURE_URL_RE =
-  /^https:\/\/(loginxx\.10010\.com\/mobileService\/onLine\.htm|act\.10010\.com\/SigninApp\/convert\/getTelephone|activity\.10010\.com\/sixPalaceGridTurntableLottery\/signin\/(getIntegral|getContinuous))(\?|$)/;
+  /^https:\/\/(login(?:xx|hl)\.10010\.com\/mobileService\/onLine\.htm|act\.10010\.com\/SigninApp\/convert\/getTelephone|activity\.10010\.com\/sixPalaceGridTurntableLottery\/signin\/(getIntegral|getContinuous))(\?|$)/;
 
 (async function main() {
   const cfg = loadConfig();
