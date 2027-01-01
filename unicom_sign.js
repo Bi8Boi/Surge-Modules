@@ -1,7 +1,7 @@
 /*
  * 中国联通自动签到脚本 (Surge)
  * 功能：
- *  - 支持多账号自动抓取与去重，通知仅展示「账号 1 / 账号 2」保护隐私
+ *  - 支持多账号自动抓取与去重，通知展示手机号后四位（如账号7380）
  *  - 支持抓取 loginxx.10010.com/mobileService/onLine.htm 自动续期登录态（长期免重抓）
  *  - 自动执行新版 28 天话费红包每日签到（sixPalaceGridTurntableLottery/signin/daySign）
  *  - 自动检查并领取「月签有礼」（连续 3 个月额外红包奖励）
@@ -357,7 +357,7 @@ function handleCapture(cfg) {
   saveAccounts(accounts);
 
   if (shouldNotify) {
-    const label = `账号 ${idx + 1}`;
+    const label = accountLabel(acc, idx);
     const modeTip = acc.onlineBody ? "（已获取自动续期凭证）" : "（建议重启一次联通以补充自动续期凭证）";
     $notification.post(
       NOTIFY_TITLE,
@@ -418,8 +418,14 @@ async function refreshSession(acc) {
   return { ok: false, reason: "未返回新 Cookie" };
 }
 
+
+function accountLabel(acc, index) {
+  const m = acc && acc.mobile ? String(acc.mobile) : "";
+  return m.length >= 4 ? `账号${m.slice(-4)}` : `账号 ${index + 1}`;
+}
+
 async function runAccount(acc, index) {
-  const label = `账号 ${index + 1}`;
+  const label = accountLabel(acc, index);
   const notes = [];
 
   // 1. 优先用 onLine.htm 自动续期
@@ -580,7 +586,7 @@ const CAPTURE_URL_RE =
       lines.push(line);
       console.log(line);
     } catch (e) {
-      const errLine = `账号 ${i + 1}：执行异常（${e && e.message ? e.message : String(e)}）`;
+      const errLine = `${accountLabel(accounts[i], i)}：执行异常（${e && e.message ? e.message : String(e)}）`;
       lines.push(errLine);
       console.log(errLine);
     }
